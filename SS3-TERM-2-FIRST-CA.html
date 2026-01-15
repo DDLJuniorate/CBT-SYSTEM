@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAUGHTERS OF DIVINE LOVE JUNIORATE ABAKPA CBT</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root { --primary: #004d40; --secondary: #c62828; --bg: #f0f4f4; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; }
+        .wrapper { max-width: 1000px; margin: 20px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px double var(--primary); margin-bottom: 25px; padding-bottom: 10px; }
+        #login-form { text-align: center; max-width: 400px; margin: 0 auto; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; }
+        .btn { background: var(--primary); color: white; padding: 15px 30px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; }
+        .btn:hover { opacity: 0.9; }
+        #exam-area { display: none; }
+        .timer-strip { position: sticky; top: 0; background: var(--secondary); color: white; padding: 15px; text-align: center; font-size: 1.4rem; font-weight: bold; border-radius: 6px; z-index: 100; margin-bottom: 20px; }
+        .q-card { border: 1px solid #eee; padding: 20px; margin-bottom: 20px; border-radius: 8px; background: #fafafa; }
+        .opt { display: block; padding: 10px; border: 1px solid #ddd; margin: 5px 0; border-radius: 4px; cursor: pointer; }
+        .opt:hover { background: #e0f2f1; }
+        .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 20px 0; }
+        .nav-item { padding: 8px; text-align: center; background: #eee; border: 1px solid #ccc; font-size: 0.7rem; border-radius: 3px; cursor: pointer; }
+        .nav-item.active { background: var(--primary); color: white; }
+        #result-area { display: none; text-align: center; padding: 40px; }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="header">
+        <h1>DAUGHTERS OF DIVINE LOVE JUNIORATE ABAKPA, ENUGU</h1>
+        <H3>SS3 SECOND TERM FIRST CONTINUOUS ASSESMENT</H3>
+        <h3>DIGITAL TECHNOLOGY</h3>
+    </div>
+
+    <div id="login-section">
+        <div id="login-form">
+            <h3>Student Login</h3>
+            <input type="text" id="stdName" placeholder="Full Name" required>
+            <input type="text" id="stdClass" placeholder="Class" required>
+            <input type="text" id="stdReg" placeholder="Registration Number" required>
+            <button class="btn" onclick="startCBT()">START EXAMINATION</button>
+        </div>
+    </div>
+
+    <div id="exam-area">
+        <div class="timer-strip">Time Remaining: <span id="timer">20:00</span></div>
+        <div id="question-container"></div>
+        <div class="nav-grid" id="nav-grid"></div>
+        <button class="btn" onclick="validateSubmit()" style="background: #2e7d32;">SUBMIT EXAM</button>
+    </div>
+
+    <div id="result-area">
+        <h2 id="final-status">Processing Result...</h2>
+        <p>Your PDF Score Sheet is downloading automatically.</p>
+        <button class="btn" onclick="location.reload()">Return to Login</button>
+    </div>
+</div>
+
+<script>
+const rawData = [
+    {q: "Digital technology refers to the use of", o: ["Mechanical tools", "Paper records", "Electronic systems that process data in binary form", "Manual machines"], a: 2},
+    {q: "Digital devices operate mainly using", o: ["Letters", "Symbols", "Decimal numbers", "Binary numbers"], a: 3},
+    {q: "Which of the following represents digital signals?", o: ["Continuous waves", "Analog waves", "0 and 1", "Sound"], a: 2},
+    {q: "Which of the following is a digital device?", o: ["Typewriter", "Abacus", "Smartphone", "Chalkboard"], a: 2},
+    {q: "One major advantage of digital technology is", o: ["High error rate", "Slower speed", "Accuracy and speed", "Increased manual work"], a: 2},
+    {q: "Digital technology is best suited for", o: ["Manual calculations", "Fast data processing", "Handwriting", "Paper filing"], a: 1},
+    {q: "Digital data is processed electronically using", o: ["Human effort", "Mechanical force", "Binary digits", "Decimal digits"], a: 2},
+    {q: "Which of the following is NOT digital technology?", o: ["Laptop", "ATM", "Chalkboard", "Smartphone"], a: 2},
+    {q: "Digital technology improves work efficiency by", o: ["Increasing delay", "Reducing accuracy", "Automating tasks", "Increasing paperwork"], a: 2},
+    {q: "Digital devices store information in", o: ["Files and folders", "Books", "Cabinets", "Papers"], a: 0},
+    {q: "Digital technology is widely used in", o: ["Education", "Banking", "Communication", "All of the above"], a: 3},
+    {q: "Which of these is an example of digital communication?", o: ["Letter writing", "Email", "Town crier", "Notice board"], a: 1},
+    {q: "Digital technology depends mainly on", o: ["Electricity", "Human strength", "Sunlight", "Wind"], a: 0},
+    {q: "Digital technology reduces", o: ["Speed", "Efficiency", "Manual labor", "Accuracy"], a: 2},
+    {q: "Digital devices are known for their", o: ["Slowness", "Precision", "Size", "Weight"], a: 1},
+    {q: "The use of computers in offices is an example of", o: ["Manual work", "Digital technology", "Mechanical technology", "Agricultural technology"], a: 1},
+    {q: "Digital systems use which number system?", o: ["Decimal", "Octal", "Binary", "Roman"], a: 2},
+    {q: "Which field relies heavily on digital technology?", o: ["Medicine", "Banking", "Education", "All of the above"], a: 3},
+    {q: "Digital technology makes information", o: ["Harder to access", "Easily accessible", "Useless", "Inaccurate"], a: 1},
+    {q: "Digital devices process data to produce", o: ["Input", "Output", "Signals", "Hardware"], a: 1},
+    {q: "The earliest calculating device was the", o: ["Calculator", "Computer", "Abacus", "Slide rule"], a: 2},
+    {q: "The first generation of computers used", o: ["Transistors", "Integrated circuits", "Vacuum tubes", "Microprocessors"], a: 2},
+    {q: "Second generation computers used", o: ["Vacuum tubes", "Transistors", "Chips", "AI"], a: 1},
+    {q: "Third generation computers were built with", o: ["Transistors", "Vacuum tubes", "Integrated circuits", "Microprocessors"], a: 2},
+    {q: "Fourth generation computers use", o: ["Integrated circuits", "Vacuum tubes", "Microprocessors", "Magnetic drums"], a: 2},
+    {q: "Artificial intelligence is associated with", o: ["First generation", "Second generation", "Third generation", "Fifth generation"], a: 3},
+    {q: "ENIAC is an example of", o: ["Modern computer", "Second generation computer", "First generation computer", "Digital calculator"], a: 2},
+    {q: "Early computers were mainly used for", o: ["Games", "Scientific calculations", "Social media", "Music"], a: 1},
+    {q: "Computers became smaller due to", o: ["Vacuum tubes", "Transistors", "Integrated circuits", "Microprocessors"], a: 3},
+    {q: "Which device replaced vacuum tubes?", o: ["ICs", "Transistors", "Chips", "ROM"], a: 1},
+    {q: "Early computers consumed", o: ["Little power", "No electricity", "A lot of power", "Solar energy"], a: 2},
+    {q: "The fifth generation of computers focuses on", o: ["Speed only", "Artificial intelligence", "Size", "Storage"], a: 1},
+    {q: "Punch cards were used mainly for", o: ["Output", "Input", "Storage", "Printing"], a: 1},
+    {q: "Early computers occupied", o: ["Small space", "Large rooms", "Bags", "Pockets"], a: 1},
+    {q: "Which is a modern digital technology?", o: ["Abacus", "Slide rule", "Artificial intelligence", "Typewriter"], a: 2},
+    {q: "Computers evolved mainly to improve", o: ["Noise", "Efficiency", "Weight", "Color"], a: 1},
+    {q: "Digital technology evolution led to", o: ["Slower machines", "Cheaper devices", "Less accuracy", "Larger computers"], a: 1},
+    {q: "UNIVAC was an example of", o: ["First generation computer", "Second generation computer", "Third generation computer", "Fifth generation computer"], a: 0},
+    {q: "Early computers generated a lot of", o: ["Noise and heat", "Sound", "Light", "Cold"], a: 0},
+    {q: "Modern computers are characterized by", o: ["Large size", "Low speed", "High efficiency", "High error rate"], a: 2},
+    {q: "Hardware refers to", o: ["Programs", "Physical components", "Data", "Instructions"], a: 1},
+    {q: "Software refers to", o: ["Monitor", "Keyboard", "Programs", "CPU"], a: 2},
+    {q: "Which of the following is an input device?", o: ["Monitor", "Printer", "Keyboard", "Speaker"], a: 2},
+    {q: "The brain of the computer is the", o: ["RAM", "CPU", "Hard disk", "Monitor"], a: 1},
+    {q: "Which unit performs arithmetic operations?", o: ["Control Unit", "ALU", "Memory Unit", "Output Unit"], a: 1},
+    {q: "RAM is described as", o: ["Permanent memory", "Temporary memory", "Secondary memory", "Backup memory"], a: 1},
+    {q: "ROM stores", o: ["Temporary data", "Permanent instructions", "Input data", "Output data"], a: 1},
+    {q: "Which is a secondary storage device?", o: ["RAM", "ROM", "Hard disk", "Cache"], a: 2},
+    {q: "Which of the following is an output device?", o: ["Mouse", "Scanner", "Printer", "Keyboard"], a: 2},
+    {q: "Which storage device uses laser technology?", o: ["Flash drive", "CD-ROM", "RAM", "Hard disk"], a: 1},
+    {q: "Which unit measures computer memory?", o: ["Hertz", "Volt", "Byte", "Ampere"], a: 2},
+    {q: "One byte is equal to", o: ["4 bits", "6 bits", "8 bits", "10 bits"], a: 2},
+    {q: "Which of the following is NOT hardware?", o: ["Mouse", "Monitor", "MS Word", "Printer"], a: 2},
+    {q: "The main function of the CPU is to", o: ["Store data", "Process data", "Input data", "Output data"], a: 1},
+    {q: "A device that converts soft copy to hard copy is", o: ["Scanner", "Monitor", "Printer", "Keyboard"], a: 2},
+    {q: "Which of these stores data permanently?", o: ["RAM", "Cache", "ROM", "Register"], a: 2},
+    {q: "A computer monitor displays", o: ["Input", "Output", "Data storage", "Processing"], a: 1},
+    {q: "Which device is used to point and click?", o: ["Keyboard", "Mouse", "Scanner", "Printer"], a: 1},
+    {q: "The control unit is responsible for", o: ["Calculations", "Directing operations", "Data storage", "Printing"], a: 1},
+    {q: "Which is a portable storage device?", o: ["Hard disk", "Flash drive", "RAM", "ROM"], a: 1},
+    {q: "Software is best described as", o: ["Hardware components", "Programs used by the computer", "Input devices", "Output devices"], a: 1},
+    {q: "Which of the following is system software?", o: ["MS Word", "Excel", "Windows", "PowerPoint"], a: 2},
+    {q: "Which of these is application software?", o: ["DOS", "Linux", "MS Excel", "UNIX"], a: 2},
+    {q: "The operating system controls", o: ["Only hardware", "Only software", "Computer resources", "Internet access"], a: 2},
+    {q: "Which software is used for word processing?", o: ["Excel", "PowerPoint", "Word", "Access"], a: 2},
+    {q: "The Internet is best described as", o: ["A software", "A computer", "A global network of computers", "A database"], a: 2},
+    {q: "A web browser is used to", o: ["Create software", "Browse the Internet", "Print documents", "Store data"], a: 1},
+    {q: "Which of these is a web browser?", o: ["Google", "Chrome", "Yahoo", "Facebook"], a: 1},
+    {q: "Email is used mainly for", o: ["Gaming", "Sending messages", "Printing", "Typing"], a: 1},
+    {q: "Which requires Internet connection?", o: ["Calculator", "Email", "Notepad", "Paint"], a: 1},
+    {q: "Social media is mainly used for", o: ["Programming", "Online interaction", "Hardware repair", "Storage"], a: 1},
+    {q: "Which of the following is NOT an Internet service?", o: ["Email", "E-commerce", "Word processing", "Video conferencing"], a: 2},
+    {q: "Online buying and selling is known as", o: ["E-learning", "E-commerce", "E-mail", "E-banking"], a: 1},
+    {q: "Cloud computing allows users to", o: ["Store data online", "Print faster", "Repair computers", "Install hardware"], a: 0},
+    {q: "Google Drive is an example of", o: ["Hardware", "Software", "Cloud storage", "Operating system"], a: 2},
+    {q: "Video calls are examples of", o: ["Digital communication", "Hardware", "Storage", "Programming"], a: 0},
+    {q: "The Internet improves communication by making it", o: ["Slower", "Faster", "Difficult", "Manual"], a: 1},
+    {q: "Which is an example of e-learning?", o: ["Classroom teaching", "Online classes", "Chalkboard", "Textbook"], a: 1},
+    {q: "Internet banking belongs to", o: ["Education", "Health", "Finance", "Agriculture"], a: 2},
+    {q: "Which of these is used to search the web?", o: ["Printer", "Search engine", "Scanner", "Speaker"], a: 1},
+    {q: "The binary number system uses", o: ["0–9", "1–9", "0 and 1", "1 and 2"], a: 2},
+    {q: "Decimal number system has a base of", o: ["2", "8", "10", "16"], a: 2},
+    {q: "Which number system is used by computers internally?", o: ["Decimal", "Binary", "Octal", "Roman"], a: 1},
+    {q: "Octal number system has a base of", o: ["2", "8", "10", "16"], a: 1},
+    {q: "Hexadecimal number system uses", o: ["0–7", "0–9", "0–9 and A–F", "1–16"], a: 2},
+    {q: "Raw facts entered into a computer are called", o: ["Information", "Output", "Data", "Program"], a: 2},
+    {q: "Processed data is known as", o: ["Input", "Information", "Memory", "Hardware"], a: 1},
+    {q: "IPO stands for", o: ["Input–Process–Output", "Internet–Program–Output", "Input–Print–Operate", "Information–Process–Output"], a: 0},
+    {q: "Which comes first in the IPO cycle?", o: ["Output", "Process", "Input", "Storage"], a: 2},
+    {q: "Which stage converts data to information?", o: ["Input", "Output", "Processing", "Storage"], a: 2},
+    {q: "Data entered through keyboard is", o: ["Output", "Input", "Storage", "Information"], a: 1},
+    {q: "Printed result from computer is", o: ["Input", "Data", "Output", "Memory"], a: 2},
+    {q: "Which of these is data?", o: ["Student result sheet", "Raw scores", "Report card", "Certificate"], a: 1},
+    {q: "Information is data that is", o: ["Unprocessed", "Useless", "Processed", "Random"], a: 2},
+    {q: "Data processing involves", o: ["Storing only", "Printing only", "Transforming data", "Typing"], a: 2},
+    {q: "Which of these is NOT data?", o: ["Numbers", "Letters", "Sound", "Meaning"], a: 3},
+    {q: "Computer data is stored in", o: ["Files", "Books", "Cabinets", "Envelopes"], a: 0},
+    {q: "Which of the following is an example of information?", o: ["45, 60, 70", "Exam scores list", "Student average result", "Raw marks"], a: 2},
+    {q: "Data without context is", o: ["Useful", "Meaningful", "Meaningless", "Valuable"], a: 2},
+    {q: "Information helps in", o: ["Decision making", "Confusion", "Errors", "Delay"], a: 0},
+    {q: "Computer ethics deals with", o: ["Hardware repairs", "Proper use of computers", "Programming", "Networking"], a: 1},
+    {q: "Which of these is a computer crime?", o: ["Typing", "Printing", "Hacking", "Scanning"], a: 2},
+    {q: "Using strong passwords helps prevent", o: ["Virus", "Fire", "Unauthorized access", "Power failure"], a: 2},
+    {q: "Antivirus software protects against", o: ["Hardware damage", "Malware", "Heat", "Dust"], a: 1},
+    {q: "Which is a good computer safety practice?", o: ["Eating near computer", "Wet hands", "Proper ventilation", "Pulling cables"], a: 2},
+    {q: "Piracy means", o: ["Buying software", "Illegal copying of software", "Installing updates", "Formatting computer"], a: 1},
+    {q: "Which of these is an ethical computer use?", o: ["Hacking", "Piracy", "Authorized access", "Cyber fraud"], a: 2},
+    {q: "Computer virus is a", o: ["Hardware", "Program", "Disease", "File cabinet"], a: 1},
+    {q: "AI stands for", o: ["Automatic Input", "Artificial Intelligence", "Advanced Internet", "Automated Information"], a: 1},
+    {q: "Artificial Intelligence refers to", o: ["Human thinking", "Machine intelligence", "Manual processing", "Data storage"], a: 1},
+    {q: "Robotics deals with", o: ["Website design", "Intelligent machines", "Data entry", "Networking"], a: 1},
+    {q: "Which is an example of AI?", o: ["Calculator", "Robot", "Typewriter", "Abacus"], a: 1},
+    {q: "Cloud computing requires", o: ["Internet", "Printer", "Scanner", "D. Speaker"], a: 0},
+    {q: "E-learning means", o: ["Manual teaching", "Online learning", "Classroom only", "Chalkboard"], a: 1},
+    {q: "Telemedicine belongs to", o: ["Banking", "Health", "Education", "Transport"], a: 1},
+    {q: "Digital literacy means", o: ["Ability to read books", "Ability to use digital devices", "Ability to type fast", "Ability to draw"], a: 1},
+    {q: "Which is a disadvantage of digital technology?", o: ["Speed", "Efficiency", "Cybercrime", "Accuracy"], a: 2},
+    {q: "Online fraud is an example of", o: ["Digital benefit", "Computer ethics", "Cybercrime", "Data processing"], a: 2},
+    {q: "Password should be", o: ["Simple", "Short", "Strong", "Public"], a: 2},
+    {q: "Logging out after use helps to ensure", o: ["Speed", "Security", "Storage", "Output"], a: 1}
+];
+
+let questions = [];
+let student = {};
+let timer;
+let timeLeft = 20 * 60;
+
+function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+function startCBT() {
+    const name = document.getElementById('stdName').value;
+    const cls = document.getElementById('stdClass').value;
+    const reg = document.getElementById('stdReg').value;
+    if(!name || !cls || !reg) return alert("Fill all details!");
+
+    student = { name, cls, reg };
+    document.getElementById('login-section').style.display = 'none';
+    document.getElementById('exam-area').style.display = 'block';
+
+    // Shuffle questions and their options
+    questions = shuffle([...rawData]).slice(0, 100).map(q => {
+        const correctText = q.o[q.a];
+        const shuffO = shuffle([...q.o]);
+        return { q: q.q, o: shuffO, correctIdx: shuffO.indexOf(correctText) };
+    });
+
+    renderQuestions();
+    startTimer();
+}
+
+function renderQuestions() {
+    const container = document.getElementById('question-container');
+    const navGrid = document.getElementById('nav-grid');
+    questions.forEach((q, i) => {
+        const card = document.createElement('div');
+        card.className = 'q-card';
+        card.id = `q-${i}`;
+        card.innerHTML = `<p><strong>${i+1}. ${q.q}</strong></p>`;
+        q.o.forEach((opt, idx) => {
+            card.innerHTML += `<label class="opt"><input type="radio" name="q${i}" value="${idx}" onchange="markNav(${i})"> ${opt}</label>`;
+        });
+        container.appendChild(card);
+
+        const nav = document.createElement('div');
+        nav.className = 'nav-item';
+        nav.id = `nav-${i}`;
+        nav.innerText = i + 1;
+        nav.onclick = () => document.getElementById(`q-${i}`).scrollIntoView({behavior: 'smooth'});
+        navGrid.appendChild(nav);
+    });
+}
+
+function markNav(i) { document.getElementById(`nav-${i}`).classList.add('active'); }
+
+function startTimer() {
+    timer = setInterval(() => {
+        timeLeft--;
+        let m = Math.floor(timeLeft/60);
+        let s = timeLeft%60;
+        document.getElementById('timer').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+        if(timeLeft <= 0) finalize(true);
+    }, 1000);
+}
+
+function validateSubmit() {
+    const answered = document.querySelectorAll('.active').length;
+    if(answered < questions.length) {
+        alert("You must answer ALL questions before submitting.");
+        return;
+    }
+    finalize();
+}
+
+function finalize(auto = false) {
+    clearInterval(timer);
+    let score = 0;
+    const report = [];
+
+    questions.forEach((q, i) => {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const userIdx = selected ? parseInt(selected.value) : -1;
+        const correct = userIdx === q.correctIdx;
+        if(correct) score++;
+        report.push({
+            q: q.q,
+            user: userIdx === -1 ? "Skipped" : q.o[userIdx],
+            ans: q.o[q.correctIdx],
+            status: correct ? "CORRECT" : "WRONG"
+        });
+    });
+
+    const percent = ((score / questions.length) * 100).toFixed(1);
+    document.getElementById('exam-area').style.display = 'none';
+    document.getElementById('result-area').style.display = 'block';
+    document.getElementById('final-status').innerText = `Total Score: ${score}/${questions.length} (${percent}%)`;
+
+    generatePDF(score, percent, report);
+}
+
+function generatePDF(score, percent, report) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(18); doc.text("OFFICIAL EXAM SCORE SHEET", 105, 20, {align: "center"});
+    doc.setFontSize(12);
+    doc.text(`Candidate: ${student.name}`, 20, 40);
+    doc.text(`Class: ${student.cls}`, 20, 50);
+    doc.text(`Reg No: ${student.reg}`, 20, 60);
+    doc.text(`Result: ${score} / ${questions.length} (${percent}%)`, 20, 70);
+
+    const tableData = report.map((r, i) => [i+1, r.q, r.user, r.ans, r.status]);
+    doc.autoTable({
+        startY: 80,
+        head: [['#', 'Question', 'Your Choice', 'Correct Answer', 'Status']],
+        body: tableData,
+        headStyles: { fillColor: [0, 77, 64] },
+        didParseCell: function(data) {
+            if (data.column.index === 4 && data.cell.section === 'body') {
+                data.cell.styles.textColor = data.cell.raw === 'WRONG' ? [198, 40, 40] : [46, 125, 50];
+            }
+        }
+    });
+    doc.save(`${student.name}_Digital_Tech_Result.pdf`);
+}
+</script>
+</body>
+</html>

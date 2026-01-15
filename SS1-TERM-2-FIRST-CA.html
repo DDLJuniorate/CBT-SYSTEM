@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAUGHTERS OF DIVINE LOVE JUNIORATE ABAKPA CBT</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        :root { --primary: #2c3e50; --secondary: #3498db; --success: #27ae60; --danger: #e74c3c; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; margin: 0; padding: 0; }
+        .container { color: #0ce931; max-width: 900px; margin: 20px auto; background: rgba(58, 40, 2, 0.952); padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(255, 254, 254, 0.979); }
+        
+        /* Branding */
+        .header { color: #ddd; text-align: center; border-bottom: 3px solid var(--primary); margin-bottom: 20px; padding-bottom: 10px; }
+        .school-logo { width: 100px; height: auto; }
+        
+        /* Login Form */
+        #login-screen { text-align: center; }
+        input { padding: 12px; margin: 10px; width: 80%; border: 1px solid #ddd; border-radius: 5px; }
+        button { padding: 12px 30px; background: var(--secondary); color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        
+        /* Exam UI */
+        #exam-screen { display: none; }
+        .timer-bar { position: sticky; top: 0; background: var(--primary); color: white; padding: 10px; text-align: center; border-radius: 5px; font-size: 2.2em; z-index: 100; }
+        .question-card { margin: 20px 0; padding: 20px; border: 1px solid #eee; border-radius: 8px; }
+        .options-label { background: var(--primary); display: block; padding: 10px; margin: 5px 0; background: #f9f9f9; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+        .options-label:hover { background: #eef2f3; }
+        
+        
+        /* Navigation Grid */
+        .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-top: 20px; }
+        .nav-box { padding: 10px; text-align: center; border: 1px solid #ccc; font-size: 0.8em; cursor: pointer; border-radius: 3px; }
+        .answered { background: var(--success) !important; color: white; }
+        .unanswered { background: #eee; }
+        
+        #results-screen { display: none; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <img src="logo.jpg" alt="School Logo" class="school-logo">
+        <h1 id="school-name">DAUGHTERS OF DIVINE LOVE JUNIORATE ABAKPA, ENUGU</h1>
+        <H3>SS1 SECOND TERM FIRST CONTINUOUS ASSESMENT</H3>
+        <h3>DIGITAL TECHNOLOGY</h3>
+    </div>
+
+    <div id="login-screen">
+        <h2>Student Candidate Login</h2>
+        <input type="text" id="studName" placeholder="Full Name" required><br>
+        <input type="text" id="studClass" placeholder="Class" required><br>
+        <input type="text" id="studReg" placeholder="Registration Number" required><br>
+        <button onclick="startExam()">START EXAMINATION</button>
+    </div>
+
+    <div id="exam-screen">
+        <div class="timer-bar">Time Left: <span id="timer">20:00</span></div>
+        <div id="questions-container"></div>
+        <div class="nav-grid" id="nav-grid"></div>
+        <hr>
+        <button onclick="validateAndSubmit()" style="background: var(--success); width: 100%;">SUBMIT FINAL EXAM</button>
+    </div>
+
+    <div id="results-screen">
+        <h2>Examination Completed!</h2>
+        <p id="score-text" style="font-size: 2em; color: var(--primary);"></p>
+        <p>Your detailed result sheet is downloading...</p>
+        <button onclick="location.reload()">Return Home</button>
+    </div>
+</div>
+
+<script>
+    // THE QUESTIONS DATA
+    const rawQuestions = [
+        { q: "Digital technology refers to the use of", o: ["Paper and pen", "Analog signals", "Electronic systems that process data in binary form", "Manual machines"], a: 2 },
+        { q: "Which of the following is an example of digital technology?", o: ["Typewriter", "Abacus", "Smartphone", "Chalkboard"], a: 2 },
+        { q: "Digital devices work mainly using", o: ["Letters", "Numbers 0 and 1", "Pictures", "Symbols"], a: 1 },
+        { q: "One major relevance of digital technology in society is", o: ["Slowing communication", "Improving efficiency", "Increasing manual labor", "Limiting education"], a: 1 },
+        { q: "Digital technology is widely used in", o: ["Agriculture only", "Education only", "Entertainment only", "All areas of life"], a: 3 },
+        { q: "Online learning is made possible through", o: ["Traditional teaching", "Digital technology", "Chalkboards", "Printed books"], a: 1 },
+        { q: "Which sector benefits MOST from digital technology?", o: ["Education", "Health", "Banking", "All of the above"], a: 3 },
+        { q: "Digital communication includes", o: ["Letters", "Telegrams", "Emails", "Notice boards"], a: 2 },
+        { q: "One disadvantage of digital technology is", o: ["Fast communication", "Cybercrime", "Easy data storage", "Automation"], a: 1 },
+        { q: "Digital technology has helped businesses by", o: ["Reducing productivity", "Increasing global reach", "Slowing transactions", "Increasing paperwork"], a: 1 },
+        { q: "The earliest calculating device is the", o: ["Calculator", "Computer", "Abacus", "Slide rule"], a: 2 },
+        { q: "The first generation of computers used", o: ["Transistors", "Vacuum tubes", "Integrated circuits", "Microprocessors"], a: 1 },
+        { q: "Second-generation computers used", o: ["Vacuum tubes", "Artificial intelligence", "Transistors", "Microchips"], a: 2 },
+        { q: "Third-generation computers were based on", o: ["Transistors", "Integrated circuits", "Vacuum tubes", "AI systems"], a: 1 },
+        { q: "Fourth-generation computers use", o: ["Vacuum tubes", "Transistors", "Microprocessors", "Abacus"], a: 2 },
+        { q: "Which generation focuses on Artificial Intelligence?", o: ["First", "Second", "Fourth", "Fifth"], a: 3 },
+        { q: "Early computers were", o: ["Small and portable", "Cheap and fast", "Large and expensive", "Wireless"], a: 2 },
+        { q: "An example of a first-generation computer is", o: ["ENIAC", "Laptop", "Smartphone", "Tablet"], a: 0 },
+        { q: "Modern computers are different because they are", o: ["Slower", "Larger", "More intelligent", "Manual"], a: 2 },
+        { q: "Artificial Intelligence enables computers to", o: ["Sleep", "Think like humans", "Break down", "Use paper"], a: 1 },
+        { q: "A number system is a", o: ["Counting machine", "Way of representing numbers", "Computer device", "Software"], a: 1 },
+        { q: "The base of the binary number system is", o: ["10", "8", "16", "2"], a: 3 },
+        { q: "Binary numbers consist of", o: ["0 and 1", "1 and 2", "0–9", "A–F"], a: 0 },
+        { q: "The base of the decimal number system is", o: ["2", "8", "10", "16"], a: 2 },
+        { q: "Which number system uses digits 0–7?", o: ["Binary", "Decimal", "Octal", "Hexadecimal"], a: 2 },
+        { q: "The hexadecimal system uses", o: ["0–9 only", "1–8 only", "0–7 only", "0–9 and A–F"], a: 3 },
+        { q: "Convert 1010₂ to decimal", o: ["8", "9", "10", "12"], a: 2 },
+        { q: "The octal number system has a base of", o: ["2", "8", "10", "16"], a: 1 },
+        { q: "Computers understand data in", o: ["Decimal", "Octal", "Binary", "Hexadecimal"], a: 2 },
+        { q: "Convert 5₁₀ to binary", o: ["101", "110", "111", "100"], a: 0 },
+        { q: "Computer hardware refers to", o: ["Programs", "Physical components", "Internet services", "Data"], a: 1 },
+        { q: "Which of the following is an input device?", o: ["Monitor", "Printer", "Keyboard", "Speaker"], a: 2 },
+        { q: "Which device displays information on the screen?", o: ["Mouse", "Monitor", "Keyboard", "Scanner"], a: 1 },
+        { q: "An example of an output device is", o: ["Mouse", "Scanner", "Printer", "Joystick"], a: 2 },
+        { q: "Storage devices are used to", o: ["Process data", "Input data", "Display data", "Store data"], a: 3 },
+        { q: "Which of the following is a storage device?", o: ["Keyboard", "Monitor", "Flash drive", "Mouse"], a: 2 },
+        { q: "The system unit contains the", o: ["Printer", "CPU", "Monitor", "Keyboard"], a: 1 },
+        { q: "Peripheral devices are", o: ["Inside the system unit", "External to the system unit", "Software tools", "Internet services"], a: 1 },
+        { q: "Which of these is a peripheral device?", o: ["Motherboard", "CPU", "RAM", "Mouse"], a: 3 },
+        { q: "The CPU is known as the", o: ["Brain of the computer", "Eye of the computer", "Hand of the computer", "Memory of the computer"], a: 0 },
+        { q: "Computer software refers to", o: ["Physical parts", "Programs and instructions", "Computer casing", "Monitor"], a: 1 },
+        { q: "Which of the following is system software?", o: ["Microsoft Word", "Antivirus", "Windows OS", "Excel"], a: 2 },
+        { q: "The main function of system software is to", o: ["Enter data", "Control hardware", "Print documents", "Browse the internet"], a: 1 },
+        { q: "An example of application software is", o: ["Windows", "Linux", "Microsoft Excel", "BIOS"], a: 2 },
+        { q: "Utility programs are used to", o: ["Play games", "Manage and maintain the computer", "Write letters", "Browse websites"], a: 1 },
+        { q: "Antivirus software is an example of", o: ["System software", "Utility software", "Application software", "Hardware"], a: 1 },
+        { q: "Which software helps to detect and remove viruses?", o: ["Word processor", "Operating system", "Antivirus", "Spreadsheet"], a: 2 },
+        { q: "Examples of operating systems include", o: ["MS Word", "Excel", "Windows", "PowerPoint"], a: 2 },
+        { q: "Application software is mainly used to", o: ["Control hardware", "Perform user tasks", "Boot the computer", "Manage memory"], a: 1 },
+        { q: "Which of the following is NOT software?", o: ["Keyboard", "Windows", "Antivirus", "Excel"], a: 0 },
+        { q: "Which number system uses A–F?", o: ["Binary", "Decimal", "Octal", "Hexadecimal"], a: 3 },
+        { q: "Which device is used to scan documents?", o: ["Printer", "Scanner", "Monitor", "Speaker"], a: 1 },
+        { q: "The evolution from abacus to AI shows", o: ["Decline in technology", "Growth in digital technology", "No change", "Manual development"], a: 1 },
+        { q: "Which generation introduced microprocessors?", o: ["First", "Second", "Third", "Fourth"], a: 3 },
+        { q: "A flash drive is an example of", o: ["Input device", "Output device", "Storage device", "Processing device"], a: 2 },
+        { q: "The binary equivalent of 2₁₀ is", o: ["01", "10", "11", "100"], a: 1 },
+        { q: "Which software helps manage files and memory?", o: ["Application software", "Utility software", "System software", "Game software"], a: 2 },
+        { q: "Which of these is NOT an input device?", o: ["Mouse", "Keyboard", "Scanner", "Monitor"], a: 3 },
+        { q: "Computers process data using", o: ["Decimal numbers", "Binary numbers", "Octal numbers", "Hexadecimal numbers"], a: 1 },
+        { q: "Digital technology has made society", o: ["Slower", "Less connected", "More efficient", "Manual"], a: 2 }
+    ];
+
+    let questions = [];
+    let studentInfo = {};
+    let timeLeft = 20 * 60; // 20 Minutes
+    let timerInterval;
+
+    // Shuffle Function
+    function shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+    }
+
+    function startExam() {
+        const name = document.getElementById('studName').value;
+        const cls = document.getElementById('studClass').value;
+        const reg = document.getElementById('studReg').value;
+
+        if(!name || !cls || !reg) return alert("Please fill all details");
+
+        studentInfo = { name, class: cls, reg };
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('exam-screen').style.display = 'block';
+
+        // Shuffle questions and options
+        questions = shuffle([...rawQuestions]).map(q => {
+            const correctAnswerText = q.o[q.a];
+            const shuffledOptions = shuffle([...q.o]);
+            return {
+                ...q,
+                o: shuffledOptions,
+                correctIdx: shuffledOptions.indexOf(correctAnswerText)
+            };
+        });
+
+        renderQuestions();
+        startTimer();
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        const navGrid = document.getElementById('nav-grid');
+        
+        questions.forEach((q, i) => {
+            // Question UI
+            const div = document.createElement('div');
+            div.className = 'question-card';
+            div.id = `q-block-${i}`;
+            div.innerHTML = `<h3>Question ${i+1}</h3><p>${q.q}</p>`;
+            
+            q.o.forEach((opt, optIdx) => {
+                div.innerHTML += `
+                    <label class="options-label">
+                        <input type="radio" name="q${i}" value="${optIdx}" onchange="markAnswered(${i})">
+                        ${opt}
+                    </label>
+                `;
+            });
+            container.appendChild(div);
+
+            // Nav Grid UI
+            const navBox = document.createElement('div');
+            navBox.className = 'nav-box unanswered';
+            navBox.id = `nav-${i}`;
+            navBox.innerText = i + 1;
+            navBox.onclick = () => document.getElementById(`q-block-${i}`).scrollIntoView({behavior: 'smooth'});
+            navGrid.appendChild(navBox);
+        });
+    }
+
+    function markAnswered(index) {
+        document.getElementById(`nav-${index}`).className = 'nav-box answered';
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+            document.getElementById('timer').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            
+            if(timeLeft <= 0) {
+                clearInterval(timerInterval);
+                submitExam(true); // Auto-submit
+            }
+        }, 1000);
+    }
+
+    function validateAndSubmit() {
+        let answeredCount = document.querySelectorAll('.answered').length;
+        if(answeredCount < questions.length) {
+            alert(`Please answer all ${questions.length} questions before submitting.`);
+            return;
+        }
+        submitExam();
+    }
+
+    function submitExam(isAuto = false) {
+        clearInterval(timerInterval);
+        let score = 0;
+        const finalResults = [];
+
+        questions.forEach((q, i) => {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            const userAnsIdx = selected ? parseInt(selected.value) : -1;
+            const isCorrect = userAnsIdx === q.correctIdx;
+            
+            if(isCorrect) score++;
+
+            finalResults.push({
+                question: q.q,
+                userAnswer: userAnsIdx === -1 ? "No Answer" : q.o[userAnsIdx],
+                correctAnswer: q.o[q.correctIdx],
+                status: isCorrect ? "CORRECT" : "WRONG"
+            });
+        });
+
+        const percent = ((score / questions.length) * 100).toFixed(2);
+        
+        // Show result screen
+        document.getElementById('exam-screen').style.display = 'none';
+        document.getElementById('results-screen').style.display = 'block';
+        document.getElementById('score-text').innerText = `Score: ${score} / ${questions.length} (${percent}%)`;
+
+        generatePDF(score, percent, finalResults);
+    }
+
+    async function generatePDF(score, percent, results) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        // PDF Header
+        doc.setFontSize(18);
+        doc.text("OFFICIAL SCORE SHEET", 105, 20, { align: "center" });
+        doc.setFontSize(12);
+        doc.text(`Student: ${studentInfo.name}`, 20, 40);
+        doc.text(`Class: ${studentInfo.class}`, 20, 50);
+        doc.text(`Reg No: ${studentInfo.reg}`, 20, 60);
+        doc.text(`Final Score: ${score} / ${questions.length} (${percent}%)`, 20, 70);
+
+        // Table Data
+        const tableBody = results.map((r, i) => [
+            i + 1,
+            r.question,
+            r.userAnswer,
+            r.correctAnswer,
+            r.status
+        ]);
+
+        doc.autoTable({
+            startY: 80,
+            head: [['#', 'Question', 'Your Answer', 'Correct Answer', 'Status']],
+            body: tableBody,
+            headStyles: { fillColor: [44, 62, 80] },
+            alternateRowStyles: { fillColor: [240, 240, 240] },
+            columnStyles: {
+                4: { fontStyle: 'bold' }
+            },
+            didParseCell: function(data) {
+                if (data.column.index === 4 && data.cell.section === 'body') {
+                    if (data.cell.raw === 'WRONG') {
+                        data.cell.styles.textColor = [231, 76, 60];
+                    } else {
+                        data.cell.styles.textColor = [39, 174, 96];
+                    }
+                }
+            }
+        });
+
+        doc.save(`${studentInfo.name}_CBT_Result.pdf`);
+    }
+</script>
+
+</body>
+</html>

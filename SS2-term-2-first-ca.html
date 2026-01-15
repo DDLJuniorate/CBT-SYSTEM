@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAUGHTERS OF DIVINE LOVE JUNIORATE ABAKPA CBT</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        :root { --primary: #1a237e; --accent: #d32f2f; --bg: #f4f7f6; }
+        body { color: #b2f009; font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding: 0; }
+        .container {max-width: 900px; margin: 20px auto; background: rgb(20, 2, 48); padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(33, 231, 7, 0.945); }
+        .header { color: #ebb810; text-align: center; border-bottom: 4px solid var(--primary); margin-bottom: 20px; padding-bottom: 10px; }
+        
+        /* Login Styles */
+        #login-screen { text-align: center; padding: 40px 0; }
+        input[type="text"] {width: 80%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
+        .btn-start { background: var(--primary); color: rgb(255, 255, 255); padding: 15px 40px; border: none; border-radius: 5px; cursor: pointer; font-size: 18px; font-weight: bold; }
+        
+        /* Exam Styles */
+        #exam-screen { display: none; }
+        .timer-bar { position: sticky; top: 0; background: var(--accent); color: white; padding: 10px; text-align: center; font-size: 1.2em; font-weight: bold; z-index: 100; border-radius: 5px; }
+        .q-card { margin: 20px 0; padding: 20px; border: 1px solid #eee; border-radius: 8px; border-left: 5px solid var(--primary); }
+        .options label { display: block; background: #f9f9f9; padding: 12px; margin: 8px 0; border-radius: 5px; cursor: pointer; transition: 0.2s; }
+        .options label:hover { background: #e8eaf6; }
+        
+        /* Nav Grid */
+        .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 20px 0; }
+        .nav-dot { padding: 10px 2px; text-align: center; background: #eee; border: 1px solid #ccc; font-size: 12px; border-radius: 3px; cursor: pointer; }
+        .answered { background: #4caf50 !important; color: white; }
+        
+        #result-screen { display: none; text-align: center; padding: 50px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>DAUGHTERS OF DIVINE LOVE JUNIORATE ABAKPA, ENUGU</h1>
+        <H3>SS2 SECOND TERM FIRST CONTINUOUS ASSESMENT</H3>
+        <h3>DIGITAL TECHNOLOGY</h3>
+    </div>
+
+    <div id="login-screen">
+        <h2>Student Candidate Login</h2>
+        <input type="text" id="stdName" placeholder="Enter Full Name" required><br>
+        <input type="text" id="stdClass" placeholder="Enter Class" required><br>
+        <input type="text" id="stdReg" placeholder="Enter Registration Number" required><br><br>
+        <button class="btn-start" onclick="startExam()">START EXAMINATION</button>
+    </div>
+
+    <div id="exam-screen">
+        <div class="timer-bar">Time Left: <span id="timer">20:00</span></div>
+        <div id="question-container"></div>
+        <div class="nav-grid" id="nav-grid"></div>
+        <button class="btn-start" style="width:100%; background: #2e7d32;" onclick="manualSubmit()">SUBMIT FINAL PAPER</button>
+    </div>
+
+    <div id="result-screen">
+        <h2>Paper Submitted Successfully!</h2>
+        <p id="score-display" style="font-size: 24px; font-weight: bold;"></p>
+        <p>Your detailed PDF score sheet is downloading...</p>
+        <button class="btn-start" onclick="location.reload()">Return Home</button>
+    </div>
+</div>
+
+<script>
+const rawData = [
+    {q: "A database is best described as", o: ["A collection of computers", "An organized collection of related data", "A software program", "A storage device"], a: 1},
+    {q: "DBMS stands for", o: ["Data Base Management System", "Digital Backup Software", "Data Binary Memory", "Database Monitoring"], a: 0},
+    {q: "Which of the following is NOT a function of a DBMS?", o: ["Data storage", "Data security", "Data processing", "Hardware manufacturing"], a: 3},
+    {q: "An example of a DBMS is", o: ["Microsoft Word", "Microsoft Excel", "MySQL", "Google Chrome"], a: 2},
+    {q: "The primary goal of a DBMS is to", o: ["Destroy data", "Organize and manage data efficiently", "Increase computer size", "Reduce hardware cost"], a: 1},
+    {q: "Which user interacts directly with the database?", o: ["End user", "System unit", "Power supply", "Keyboard"], a: 0},
+    {q: "Data redundancy means", o: ["Data security", "Data duplication", "Data accuracy", "Data storage"], a: 1},
+    {q: "A DBMS helps reduce data redundancy by", o: ["Using backup", "Using tables", "Centralizing data", "Encrypting data"], a: 2},
+    {q: "Which of these is a database language?", o: ["HTML", "SQL", "CSS", "XML"], a: 1},
+    {q: "SQL is used mainly to", o: ["Design hardware", "Write programs", "Manage and query databases", "Create web pages"], a: 2},
+    {q: "Which of the following is a database operation?", o: ["Printing", "Sorting", "Data retrieval", "Booting"], a: 2},
+    {q: "A database that supports many users at the same time is called", o: ["Single-user", "Distributed", "Multi-user database", "Simple database"], a: 2},
+    {q: "Data integrity means", o: ["Data speed", "Data correctness and consistency", "Data volume", "Data backup"], a: 1},
+    {q: "Which feature of DBMS prevents unauthorized access?", o: ["Indexing", "Security", "Querying", "Sorting"], a: 1},
+    {q: "Backup in DBMS is used to", o: ["Delete data", "Protect data from loss", "Speed up queries", "Compress files"], a: 1},
+    {q: "A database model is", o: ["A backup file", "A way data is structured", "A programming language", "A storage device"], a: 1},
+    {q: "Which is the oldest database model?", o: ["Relational", "Object-oriented", "Hierarchical", "Network"], a: 2},
+    {q: "The hierarchical model organizes data in", o: ["Tables", "Tree-like structure", "Objects", "Rows/Columns"], a: 1},
+    {q: "In hierarchical model, each child has", o: ["Many parents", "No parent", "One parent", "Two parents"], a: 2},
+    {q: "The network model allows", o: ["One-to-one only", "One-to-many only", "Many-to-many relationships", "No relationships"], a: 2},
+    {q: "The relational database model uses", o: ["Files", "Tables", "Trees", "Objects"], a: 1},
+    {q: "A table in relational model is also called", o: ["Record", "Field", "Relation", "Tuple"], a: 2},
+    {q: "In relational databases, rows are called", o: ["Columns", "Relations", "Records (tuples)", "Fields"], a: 2},
+    {q: "A primary key is used to", o: ["Sort data", "Encrypt data", "Uniquely identify records", "Store passwords"], a: 2},
+    {q: "Which key uniquely identifies a record?", o: ["Foreign key", "Candidate key", "Primary key", "Secondary key"], a: 2},
+    {q: "A foreign key is used to", o: ["Encrypt data", "Link two tables", "Delete records", "Create backups"], a: 1},
+    {q: "Object-oriented databases store data as", o: ["Tables", "Files", "Objects", "Trees"], a: 2},
+    {q: "Which database model supports multimedia data?", o: ["Hierarchical", "Network", "Relational", "Object-oriented"], a: 3},
+    {q: "The network model is more flexible than hierarchical because it", o: ["Uses tables", "Allows multiple parent records", "Is simpler", "Uses SQL"], a: 1},
+    {q: "Which model is most commonly used today?", o: ["Hierarchical", "Network", "Relational", "Flat file"], a: 2},
+    {q: "A flat-file database stores data in", o: ["Multiple tables", "One table", "Objects", "Trees"], a: 1},
+    {q: "The relational model was proposed by", o: ["Charles Babbage", "Edgar F. Codd", "Bill Gates", "Alan Turing"], a: 1},
+    {q: "Which key can have duplicate values?", o: ["Primary key", "Foreign key", "Candidate key", "Super key"], a: 1},
+    {q: "A composite key is", o: ["A key with one field", "A key with multiple fields", "A duplicated key", "A foreign key"], a: 1},
+    {q: "Which model best supports data integrity?", o: ["Flat-file", "Hierarchical", "Relational", "Network"], a: 2},
+    {q: "Database modelling is the process of", o: ["Writing SQL", "Designing database structure", "Backing up data", "Entering data"], a: 1},
+    {q: "The first stage of database modelling is", o: ["Physical design", "Logical design", "Conceptual design", "Implementation"], a: 2},
+    {q: "Which tool is commonly used for database modelling?", o: ["Flowchart", "ER diagram", "Algorithm", "Pseudocode"], a: 1},
+    {q: "ER stands for", o: ["Entity Relationship", "External Record", "Electronic Resource", "Event Relation"], a: 0},
+    {q: "An entity represents", o: ["A process", "A real-world object", "A database command", "A software"], a: 1},
+    {q: "Attributes describe", o: ["Tables", "Entities", "Records", "Databases"], a: 1},
+    {q: "A relationship shows", o: ["Table size", "Connection between entities", "Data type", "Key type"], a: 1},
+    {q: "Which symbol represents an entity in ER diagram?", o: ["Oval", "Rectangle", "Diamond", "Circle"], a: 1},
+    {q: "Which symbol represents an attribute?", o: ["Rectangle", "Diamond", "Oval", "Triangle"], a: 2},
+    {q: "Which symbol represents a relationship?", o: ["Rectangle", "Oval", "Diamond", "Square"], a: 2},
+    {q: "Computer software is", o: ["Physical components", "Programs and instructions", "Storage devices", "Network cables"], a: 1},
+    {q: "Which of these is a system software?", o: ["Microsoft Word", "Linux OS", "Photoshop", "Excel"], a: 1},
+    {q: "Application software is designed to", o: ["Control hardware", "Solve user-specific tasks", "Manage databases only", "Encrypt files"], a: 1},
+    {q: "Which of these is NOT an application software?", o: ["PowerPoint", "Excel", "Windows OS", "Word"], a: 2},
+    {q: "System software examples include", o: ["Browsers/Word", "OS and Utilities", "Games/Photoshop", "Calculator/Paint"], a: 1},
+    {q: "The main function of operating system is to", o: ["Enter data", "Manage hardware and software", "Solve math problems", "Encrypt data"], a: 1},
+    {q: "Utility software is used to", o: ["Play games", "Maintain and optimize computers", "Develop apps", "Manage networks"], a: 1},
+    {q: "A compiler is", o: ["Hardware", "Converts high-level code to machine code", "A database model", "A spreadsheet"], a: 1},
+    {q: "A translator program includes", o: ["Compiler, Interpreter, Assembler", "MS Word, Excel, PPT", "Antivirus only", "OS only"], a: 0},
+    {q: "Which of the following is open-source software?", o: ["Microsoft Office", "Linux", "Photoshop", "Windows 11"], a: 1},
+    {q: "Freeware software is", o: ["Always paid", "Free to use", "Open-source", "Malware"], a: 1},
+    {q: "Shareware is", o: ["Free permanently", "Free for limited time", "Cannot be installed", "System software only"], a: 1},
+    {q: "An example of productivity software is", o: ["Chrome", "MS Word", "Windows OS", "Linux"], a: 1},
+    {q: "Software maintenance includes", o: ["Updating and fixing bugs", "Building hardware", "Encrypting data", "Deleting database"], a: 0},
+    {q: "Firmware is", o: ["Hardware device", "Software permanently in hardware", "System software", "Application software"], a: 1}
+];
+
+let questions = [];
+let student = {};
+let timer;
+let timeLeft = 20 * 60;
+
+function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+function startExam() {
+    const name = document.getElementById('stdName').value;
+    const cls = document.getElementById('stdClass').value;
+    const reg = document.getElementById('stdReg').value;
+    if(!name || !cls || !reg) return alert("Fill all details!");
+    student = { name, cls, reg };
+    
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('exam-screen').style.display = 'block';
+
+    // Shuffle and Prepare
+    questions = shuffle([...rawData]).map(q => {
+        const correctText = q.o[q.a];
+        const shuffO = shuffle([...q.o]);
+        return { q: q.q, o: shuffO, correctText: correctText };
+    });
+
+    const container = document.getElementById('question-container');
+    const nav = document.getElementById('nav-grid');
+    
+    questions.forEach((q, i) => {
+        const card = document.createElement('div');
+        card.className = 'q-card';
+        card.id = `q-${i}`;
+        card.innerHTML = `<p><strong>${i+1}. ${q.q}</strong></p><div class="options"></div>`;
+        q.o.forEach((opt, idx) => {
+            const label = document.createElement('label');
+            label.innerHTML = `<input type="radio" name="q${i}" value="${idx}" onchange="markNav(${i})"> ${opt}`;
+            card.querySelector('.options').appendChild(label);
+        });
+        container.appendChild(card);
+
+        const dot = document.createElement('div');
+        dot.className = 'nav-dot';
+        dot.id = `nav-${i}`;
+        dot.innerText = i + 1;
+        dot.onclick = () => document.getElementById(`q-${i}`).scrollIntoView();
+        nav.appendChild(dot);
+    });
+
+    timer = setInterval(() => {
+        timeLeft--;
+        let m = Math.floor(timeLeft/60), s = timeLeft%60;
+        document.getElementById('timer').innerText = `${m}:${s<10?'0':''}${s}`;
+        if(timeLeft <= 0) finalize();
+    }, 1000);
+}
+
+function markNav(i) { document.getElementById(`nav-${i}`).classList.add('answered'); }
+
+function manualSubmit() {
+    if(document.querySelectorAll('.answered').length < questions.length) {
+        alert("Please answer all questions before submitting!");
+        return;
+    }
+    finalize();
+}
+
+function finalize() {
+    clearInterval(timer);
+    let score = 0;
+    const report = [];
+
+    questions.forEach((q, i) => {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const userVal = selected ? q.o[selected.value] : "No Answer";
+        const isCorrect = userVal === q.correctText;
+        if(isCorrect) score++;
+        report.push({ q: q.q, user: userVal, correct: q.correctText, status: isCorrect ? "CORRECT" : "WRONG" });
+    });
+
+    document.getElementById('exam-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    document.getElementById('score-display').innerText = `Total Score: ${score} / ${questions.length}`;
+
+    generatePDF(score, report);
+}
+
+function generatePDF(score, report) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    
+    doc.setFontSize(18);
+    doc.text("EXCELLENCE INTERNATIONAL ACADEMY - SCORE SHEET", 105, 20, {align: "center"});
+    doc.setFontSize(12);
+    doc.text(`Candidate: ${student.name}`, 20, 40);
+    doc.text(`Reg No: ${student.reg} | Class: ${student.cls}`, 20, 48);
+    doc.text(`Final Score: ${score} / ${questions.length}`, 20, 56);
+
+    const rows = report.map((r, i) => [i+1, r.q, r.user, r.correct, r.status]);
+    doc.autoTable({
+        startY: 65,
+        head: [['#', 'Question', 'Your Answer', 'Main Correct Answer', 'Result']],
+        body: rows,
+        headStyles: { fillColor: [26, 35, 126] },
+        alternateRowStyles: { fillColor: [240, 240, 240] },
+        styles: { fontSize: 8 },
+        didParseCell: function(data) {
+            if (data.column.index === 4 && data.cell.raw === 'WRONG') {
+                data.cell.styles.textColor = [211, 47, 47];
+            } else if (data.column.index === 4 && data.cell.raw === 'CORRECT') {
+                data.cell.styles.textColor = [56, 142, 60];
+            }
+        }
+    });
+
+    doc.save(`${student.name}_CBT_Result.pdf`);
+}
+</script>
+</body>
+</html>
